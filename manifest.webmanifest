@@ -1,0 +1,25 @@
+{
+  "name": "SDGs 資訊圖表 JSON 編輯器",
+  "short_name": "SDGs 圖表",
+  "description": "編輯 SDGs 資訊圖表 JSON：10 種繪圖風格、多種輸出比例、8 個分鏡與完整繪圖提示詞。",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FAF6EE",
+  "theme_color": "#2E6F40",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "file_handlers": [
+    { "action": "./index.html", "accept": { "application/json": [".json"] } }
+  ]
+}

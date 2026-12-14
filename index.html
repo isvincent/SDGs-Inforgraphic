@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-layout="wide" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SDGs 資訊圖表 JSON 編輯器</title>
+  <meta name="description" content="編輯 SDGs 資訊圖表 JSON：繪圖風格、輸出比例、8 個分鏡與完整繪圖提示詞，並可儲存為 JSON 檔。">
+  <meta name="theme-color" content="#FAF6EE" id="metaThemeColor">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SDGs 圖表">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到主要內容</a>
+
+  <div class="app-frame" id="appFrame">
+    <!-- ===== 頂部列 ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" width="40" height="40">
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">SDGs 資訊圖表 JSON 編輯器</h1>
+          <p class="brand-sub" id="docSummary">—</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" id="btnPreview" data-i18n-title="previewBtn" title="版面預覽">
+          <span aria-hidden="true">👁️</span><span class="lbl" data-i18n="previewShort">預覽</span>
+        </button>
+        <button type="button" class="btn ghost" id="btnOpen" data-i18n-title="openTip" title="開啟 JSON 檔 (Ctrl+O)">
+          <span aria-hidden="true">📂</span><span class="lbl" data-i18n="openShort">開啟</span>
+        </button>
+        <button type="button" class="btn primary" id="btnSave" data-i18n-title="saveTip" title="儲存為 JSON 檔 (Ctrl+S)">
+          <span aria-hidden="true">💾</span><span class="lbl" data-i18n="saveShort">儲存 JSON</span>
+        </button>
+        <button type="button" class="btn icon" id="btnSettings" aria-haspopup="dialog" aria-controls="settingsPanel" data-i18n-title="settingsTitle" title="顯示與操作設定">
+          <span aria-hidden="true">⚙️</span><span class="sr-only" data-i18n="settingsTitle">顯示與操作設定</span>
+        </button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <!-- ===== 區段導覽 ===== -->
+      <nav class="section-nav" aria-label="編輯區段" data-i18n-aria="navLabel">
+        <div class="nav-list" role="tablist" aria-orientation="vertical">
+          <button role="tab" class="nav-item" data-tab="info" id="tab-info" aria-controls="pane-info"><span class="ni" aria-hidden="true">📋</span><span class="nl" data-i18n="tabInfo">專案資訊</span></button>
+          <button role="tab" class="nav-item" data-tab="style" id="tab-style" aria-controls="pane-style"><span class="ni" aria-hidden="true">🎨</span><span class="nl" data-i18n="tabStyle">繪圖風格</span></button>
+          <button role="tab" class="nav-item" data-tab="layout" id="tab-layout" aria-controls="pane-layout"><span class="ni" aria-hidden="true">📐</span><span class="nl" data-i18n="tabLayout">輸出格式</span></button>
+          <button role="tab" class="nav-item" data-tab="headfoot" id="tab-headfoot" aria-controls="pane-headfoot"><span class="ni" aria-hidden="true">🏷️</span><span class="nl" data-i18n="tabHeadFoot">頁首頁尾</span></button>
+          <button role="tab" class="nav-item" data-tab="panels" id="tab-panels" aria-controls="pane-panels"><span class="ni" aria-hidden="true">🎬</span><span class="nl" data-i18n="tabPanels">分鏡內容</span></button>
+          <button role="tab" class="nav-item" data-tab="prompt" id="tab-prompt" aria-controls="pane-prompt"><span class="ni" aria-hidden="true">✨</span><span class="nl" data-i18n="tabPrompt">繪圖提示詞</span></button>
+          <button role="tab" class="nav-item" data-tab="json" id="tab-json" aria-controls="pane-json"><span class="ni" aria-hidden="true">{ }</span><span class="nl" data-i18n="tabJson">JSON 檔案</span></button>
+        </div>
+      </nav>
+
+      <!-- ===== 編輯區 ===== -->
+      <main id="main" class="editor" tabindex="-1">
+
+        <!-- 1. 專案資訊 -->
+        <section class="pane" id="pane-info" role="tabpanel" aria-labelledby="tab-info">
+          <div class="pane-head">
+            <h2><span aria-hidden="true">📋</span> <span data-i18n="tabInfo">專案資訊</span></h2>
+            <p class="pane-desc" data-i18n="infoDesc">設定 SDGs 目標、主題、受眾與學習面向。</p>
+          </div>
+          <div class="card">
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label" data-i18n="fSdg">SDG 目標</span>
+                <input type="text" data-path="project_info.sdg" list="sdgList" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fTopic">主題</span>
+                <input type="text" data-path="project_info.topic" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fAudience">目標受眾</span>
+                <input type="text" data-path="project_info.target_audience" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label" data-i18n="fRatioText">版面比例（文字）</span>
+                <input type="text" data-path="project_info.aspect_ratio" autocomplete="off" readonly aria-describedby="ratioHint">
+                <span class="hint" id="ratioHint" data-i18n="ratioHint">請到「輸出格式」切換比例。</span>
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label" data-i18n="fDims">學習面向（一行一個）</span>
+              <textarea rows="3" data-path="project_info.learning_dimensions" data-type="lines"></textarea>
+            </label>
+          </div>
+          <datalist id="sdgList"></datalist>
+        </section>
+
+        <!-- 2. 繪圖風格 -->
+        <section class="pane" id="pane-style" role="tabpanel" aria-labelledby="tab-style" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">🎨</span> <span data-i18n="tabStyle">繪圖風格</span></h2>
+            <p class="pane-desc" data-i18n="styleDesc">從 10 種繪圖風格中挑選一種，或直接修改下方描述成為自訂風格。</p>
+          </div>
+          <div class="style-grid" id="styleGrid" role="radiogroup" aria-labelledby="tab-style"></div>
+          <div class="card">
+            <label class="field">
+              <span class="field-label" data-i18n="fVisualStyle">風格描述（visual_style）</span>
+              <textarea rows="3" data-path="drawing_style.visual_style"></textarea>
+            </label>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="paletteTitle">配色計畫</h3>
+            <p class="hint" data-i18n="paletteHint">點色塊可挑色，會自動替換描述中的第一個色碼。</p>
+            <div class="palette-list">
+              <div class="palette-row">
+                <input type="color" class="swatch-input" data-hex-for="primary" aria-label="primary">
+                <label class="field"><span class="field-label" data-i18n="pPrimary">主色 primary</span>
+                  <textarea rows="2" data-path="drawing_style.color_palette.primary"></textarea></label>
+              </div>
+              <div class="palette-row">
+                <input type="color" class="swatch-input" data-hex-for="secondary" aria-label="secondary">
+                <label class="field"><span class="field-label" data-i18n="pSecondary">輔色 secondary</span>
+                  <textarea rows="2" data-path="drawing_style.color_palette.secondary"></textarea></label>
+              </div>
+              <div class="palette-row">
+                <input type="color" class="swatch-input" data-hex-for="accent" aria-label="accent">
+                <label class="field"><span class="field-label" data-i18n="pAccent">強調色 accent</span>
+                  <textarea rows="2" data-path="drawing_style.color_palette.accent"></textarea></label>
+              </div>
+              <div class="palette-row">
+                <input type="color" class="swatch-input" data-hex-for="background" aria-label="background">
+                <label class="field"><span class="field-label" data-i18n="pBackground">背景色 background</span>
+                  <textarea rows="2" data-path="drawing_style.color_palette.background"></textarea></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 輸出格式 -->
+        <section class="pane" id="pane-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">📐</span> <span data-i18n="tabLayout">輸出格式</span></h2>
+            <p class="pane-desc" data-i18n="layoutDesc">選擇資訊圖表的輸出比例，版面描述與提示詞可自動同步。</p>
+          </div>
+          <div class="ratio-grid" id="ratioGrid" role="radiogroup" data-i18n-aria="tabLayout" aria-label="輸出格式"></div>
+          <div class="card">
+            <div class="custom-ratio">
+              <span class="field-label" data-i18n="customRatio">自訂比例</span>
+              <input type="number" id="ratioW" min="1" max="99" step="1" inputmode="numeric" aria-label="W">
+              <span aria-hidden="true">:</span>
+              <input type="number" id="ratioH" min="1" max="99" step="1" inputmode="numeric" aria-label="H">
+              <button type="button" class="btn small" id="btnCustomRatio" data-i18n="apply">套用</button>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="syncLayout" checked>
+              <span data-i18n="syncLayout">切換比例時，自動改寫「版面結構」描述</span>
+            </label>
+          </div>
+          <div class="card">
+            <label class="field">
+              <span class="field-label" data-i18n="fLayoutStructure">版面結構（layout_structure）</span>
+              <textarea rows="4" data-path="drawing_style.typography_and_layout.layout_structure"></textarea>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="fTypography">字體排版（typography）</span>
+              <textarea rows="3" data-path="drawing_style.typography_and_layout.typography"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. 頁首頁尾 -->
+        <section class="pane" id="pane-headfoot" role="tabpanel" aria-labelledby="tab-headfoot" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">🏷️</span> <span data-i18n="tabHeadFoot">頁首頁尾</span></h2>
+            <p class="pane-desc" data-i18n="hfDesc">資訊圖表最上方的大標題橫幅與最下方的結尾標語。</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="headerTitle">頁首 Header</h3>
+            <label class="field"><span class="field-label" data-i18n="fTitle">標題</span>
+              <input type="text" data-path="infographic_8_storyboards_description.header.title"></label>
+            <label class="field"><span class="field-label" data-i18n="fSubtitle">副標題</span>
+              <input type="text" data-path="infographic_8_storyboards_description.header.subtitle"></label>
+            <label class="field"><span class="field-label" data-i18n="fVisual">視覺元素</span>
+              <textarea rows="3" data-path="infographic_8_storyboards_description.header.visual_elements"></textarea></label>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="footerTitle">頁尾 Footer</h3>
+            <label class="field"><span class="field-label" data-i18n="fFooterText">頁尾文字</span>
+              <input type="text" data-path="infographic_8_storyboards_description.footer.text"></label>
+            <label class="field"><span class="field-label" data-i18n="fVisual">視覺元素</span>
+              <textarea rows="2" data-path="infographic_8_storyboards_description.footer.visual_elements"></textarea></label>
+          </div>
+        </section>
+
+        <!-- 5. 分鏡內容 -->
+        <section class="pane" id="pane-panels" role="tabpanel" aria-labelledby="tab-panels" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">🎬</span> <span data-i18n="tabPanels">分鏡內容</span></h2>
+            <p class="pane-desc" data-i18n="panelsDesc">逐一編修每個分鏡的面向、標籤、標題、核心訊息與畫面描述。</p>
+          </div>
+          <div class="toolbar">
+            <span class="count-badge" id="panelCount">8</span>
+            <button type="button" class="btn small" id="btnExpandAll" data-i18n="expandAll">全部展開</button>
+            <button type="button" class="btn small" id="btnCollapseAll" data-i18n="collapseAll">全部收合</button>
+            <button type="button" class="btn small" id="btnRenumber" data-i18n="renumber">重新編號</button>
+            <button type="button" class="btn small primary" id="btnAddPanel" data-i18n="addPanel">＋ 新增分鏡</button>
+          </div>
+          <div id="panelList" class="panel-list"></div>
+          <datalist id="dimList"></datalist>
+        </section>
+
+        <!-- 6. 繪圖提示詞 -->
+        <section class="pane" id="pane-prompt" role="tabpanel" aria-labelledby="tab-prompt" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">✨</span> <span data-i18n="tabPrompt">繪圖提示詞</span></h2>
+            <p class="pane-desc" data-i18n="promptDesc">依目前的風格、比例與分鏡自動組合完整提示詞，也可手動微調。</p>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <label class="check">
+                <input type="checkbox" id="autoSync" checked>
+                <span data-i18n="autoSync">自動同步提示詞（手動修改提示詞時會自動關閉）</span>
+              </label>
+              <button type="button" class="btn small primary" id="btnRegen" data-i18n="regen">🔄 依目前內容重新產生</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title-row">
+              <h3 class="card-title" data-i18n="zhPrompt">繁體中文提示詞</h3>
+              <span class="counter" id="zhCount">0</span>
+              <button type="button" class="btn small" data-copy="complete_image_generation_prompt.traditional_chinese_prompt" data-i18n="copy">📋 複製</button>
+            </div>
+            <textarea class="prompt-area" rows="14" data-path="complete_image_generation_prompt.traditional_chinese_prompt" data-prompt="zh"></textarea>
+          </div>
+          <div class="card">
+            <div class="card-title-row">
+              <h3 class="card-title" data-i18n="enPrompt">英文提示詞</h3>
+              <span class="counter" id="enCount">0</span>
+              <button type="button" class="btn small" data-copy="complete_image_generation_prompt.english_prompt" data-i18n="copy">📋 複製</button>
+            </div>
+            <textarea class="prompt-area" rows="14" data-path="complete_image_generation_prompt.english_prompt" data-prompt="en"></textarea>
+          </div>
+        </section>
+
+        <!-- 7. JSON 檔案 -->
+        <section class="pane" id="pane-json" role="tabpanel" aria-labelledby="tab-json" hidden>
+          <div class="pane-head">
+            <h2><span aria-hidden="true">{ }</span> <span data-i18n="tabJson">JSON 檔案</span></h2>
+            <p class="pane-desc" data-i18n="jsonDesc">檢視或直接修改 JSON 原始碼，並儲存成檔案。</p>
+          </div>
+          <div class="card">
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label" data-i18n="fFileName">檔名</span>
+                <input type="text" id="fileName" autocomplete="off" spellcheck="false">
+              </label>
+              <div class="field btn-row-field">
+                <span class="field-label" data-i18n="fileActions">檔案操作</span>
+                <div class="btn-row">
+                  <button type="button" class="btn primary" id="btnSave2" data-i18n="save">💾 儲存 JSON</button>
+                  <button type="button" class="btn" id="btnOpen2" data-i18n="open">📂 開啟</button>
+                  <button type="button" class="btn" id="btnNew" data-i18n="newBlank">🆕 新建空白</button>
+                  <button type="button" class="btn danger" id="btnReset" data-i18n="resetSample">↺ 還原範例</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title-row">
+              <h3 class="card-title" data-i18n="jsonSource">JSON 原始碼</h3>
+              <span class="counter" id="jsonStatus"></span>
+              <button type="button" class="btn small" id="btnCopyJson" data-i18n="copy">📋 複製</button>
+              <button type="button" class="btn small primary" id="btnApplyJson" data-i18n="applyJson">✔ 套用修改</button>
+            </div>
+            <textarea id="jsonText" class="code-area" rows="22" spellcheck="false" aria-labelledby="tab-json"></textarea>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===== 即時預覽 ===== -->
+      <aside class="preview" id="previewPane" aria-labelledby="previewTitle">
+        <div class="preview-head">
+          <h2 id="previewTitle"><span aria-hidden="true">👁️</span> <span data-i18n="previewTitle">版面即時預覽</span></h2>
+          <span class="ratio-pill" id="ratioPill">9:16</span>
+          <button type="button" class="btn icon small preview-close" id="btnPreviewClose" data-i18n-title="close" title="關閉">✕</button>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas" id="previewCanvas" aria-hidden="true"></div>
+        </div>
+        <p class="hint center" data-i18n="previewHint">示意圖：呈現比例、配色與分鏡排列，非最終成品。</p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===== ⚙️ 顯示與操作設定 ===== -->
+  <div class="backdrop" id="backdrop" hidden></div>
+  <aside class="drawer" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
+    <div class="drawer-head">
+      <h2 id="settingsHeading"><span aria-hidden="true">⚙️</span> <span data-i18n="settingsTitle">顯示與操作設定</span></h2>
+      <button type="button" class="btn icon small" id="btnSettingsClose" data-i18n-title="close" title="關閉">✕</button>
+    </div>
+    <div class="drawer-body" id="settingsBody"></div>
+    <div class="drawer-foot">
+      <button type="button" class="btn" id="btnInstall" hidden data-i18n="install">📲 安裝為 App</button>
+      <button type="button" class="btn ghost" id="btnSettingsReset" data-i18n="resetSettings">↺ 恢復預設設定</button>
+      <p class="hint" id="envInfo"></p>
+    </div>
+  </aside>
+
+  <div class="drop-overlay" id="dropOverlay" hidden><div data-i18n="dropHere">放開以開啟 JSON 檔</div></div>
+  <div class="toast-stack" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="./js/i18n.js"></script>
+  <script src="./js/presets.js"></script>
+  <script src="./js/sample-data.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/settings.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
